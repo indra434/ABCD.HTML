@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MAPSIVE For Your Health</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #111111;
+      --card-bg: #f0f8ff;
+      --accent: #007bff;
+      --nav-bg: #4a69bd;
+      --header-footer-bg: linear-gradient(to right, #1e3c72, #2a5298);
+    }
+    body.dark {
+      --bg: #121212;
+      --text: #f0f0f0;
+      --card-bg: #1e1e1e;
+      --accent: #1e90ff;
+      --nav-bg: #1f2c4b;
+      --header-footer-bg: linear-gradient(to right, #0f2027, #203a43, #2c5364);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); transition: background 0.3s, color 0.3s; text-align: center; }
+    header { background: var(--header-footer-bg); color: #fff; padding: 20px; font-size: 28px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; animation: fadeInDown 1s; }
+    .theme-toggle { background: none; border: none; color: #fff; font-size: 22px; cursor: pointer; padding: 8px; border-radius: 50%; transition: background 0.3s; }
+    .theme-toggle:hover { background: rgba(255,255,255,0.15); }
+    nav { background-color: var(--nav-bg); display: flex; justify-content: center; padding: 10px 0; position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+    nav a { color: #fff; text-decoration: none; padding: 10px 20px; font-size: 18px; display: flex; align-items: center; gap: 8px; transition: background 0.3s, transform 0.3s; }
+    nav a:hover, nav a.active { background-color: #1b4f72; border-radius: 6px; transform: scale(1.05); }
+    section { padding: 60px 10px 40px 10px; font-size: 22px; font-weight: bold; display: none; animation: fadeIn 0.8s; max-width: 100vw; min-height: 60vh; }
+    section.active { display: block; }
+    .search-container { background-color: var(--card-bg); padding: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin: 20px auto; width: 95%; max-width: 600px; border-radius: 10px; animation: fadeInUp 1s; text-align: left; }
+    select, input, button { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; background: #fff; }
+    button { background-color: var(--accent); color: #fff; border: none; cursor: pointer; transition: background 0.3s; }
+    button:hover { background-color: #0056b3; }
+    .container { max-width: 900px; margin: 0 auto; text-align: left; padding: 20px 10px 40px 10px; }
+    .card { background: var(--card-bg); margin: 15px 0; padding: 20px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); transition: transform 0.3s, box-shadow 0.3s; animation: fadeInUp 1s; }
+    .card:hover { transform: translateY(-5px); box-shadow: 0 6px 16px rgba(0,0,0,0.15); }
+    footer { background: var(--header-footer-bg); color: #fff; padding: 20px; margin-top: 30px; font-size: 16px; animation: fadeInUp 1.2s; text-align: center; }
+    .login-container, .admin-panel { max-width: 400px; margin: 60px auto; background: var(--card-bg); padding: 30px 20px; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.12); display: none; text-align: left; animation: fadeInUp 1s; }
+    .login-container.active, .admin-panel.active { display: block; }
+    .login-container h2, .admin-panel h2 { text-align: center; margin-bottom: 20px; }
+    #login-error { color: red; text-align: center; min-height: 24px; }
+    #hospital-list .card, #doctor-list .card { background: #fffbe7; color: #222; margin: 10px 0; animation: none; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+    .admin-panel button.logout { background: #d9534f; margin-top: 10px; }
+    .admin-panel button.logout:hover { background: #b52b27; }
+    .admin-panel form { margin-bottom: 20px; }
+    .admin-panel label { font-weight: bold; display: block; margin-top: 8px; }
+    @keyframes fadeIn { from {opacity: 0;} to {opacity: 1;} }
+    @keyframes fadeInUp { from {opacity: 0; transform: translateY(30px);} to {opacity: 1; transform: translateY(0);} }
+    @keyframes fadeInDown { from {opacity: 0; transform: translateY(-30px);} to {opacity: 1; transform: translateY(0);} }
+    @media (max-width: 600px) {
+      header { font-size: 20px; flex-direction: column; gap: 10px;}
+      nav a { font-size: 16px; padding: 8px 12px;}
+      .container, .search-container, .login-container, .admin-panel { padding: 12px;}
+      section { font-size: 18px; padding: 40px 5px 20px 5px;}
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <span>MAPSIVE For Your Health</span>
+  <button class="theme-toggle" aria-label="Toggle dark/light theme" onclick="toggleTheme()">
+    <i class="fas fa-moon"></i>
+  </button>
+</header>
+
+<nav>
+  <a href="#home" class="active" onclick="showSection('home')"><i class="fas fa-home"></i> Home</a>
+  <a href="#hospitals" onclick="showSection('hospitals')"><i class="fas fa-hospital"></i> Hospitals</a>
+  <a href="#doctors" onclick="showSection('doctors')"><i class="fas fa-user-md"></i> Doctors</a>
+  <a href="#contact" onclick="showSection('contact')"><i class="fas fa-envelope"></i> Contact</a>
+  <a href="#admin" onclick="showSection('admin-login')"><i class="fas fa-user-shield"></i> Admin</a>
+</nav>
+
+<section id="home" class="active">
+  <h1>Welcome to MAPSIVE</h1>
+  <p>"Your Gateway to Better Health".</p>
+</section>
+
+<section id="hospitals" class="container">
+  <h2>Hospitals</h2>
+  <div class="search-container">
+    <label for="hospital-search-location"><strong>Location:</strong></label>
+    <select id="hospital-search-location">
+      <option value="">Select Location</option>
+      <option value="sangareddy">Sangareddy</option>
+      <option value="marepally">Marepally</option>
+      <option value="pothreddipalle">Pothreddipalle</option>
+      <option value="patancheruvu">Patancheruvu</option>
+            <option value="kandi">Kandi</option>
+                  <option value="rudraram">Rudraram</option>
+                        <option value="isnapur">Isnapur</option>
+                              <option value="muthangi">Muthangi</option>
+                                    <option value="pocharam">Pocharam</option>
+                                          <option value="bandlaguda">Bandlaguda</option>
+                                                <option value="ramachandrapuram(R.c puram)">Ramachandra puram(R.C PURAM)</option>
+                                                      <option value="ashok nagar">Ashok nagar</option>
+                                                            <option value="bhel">BHEL</option>
+                                                                  <option value="lingam pally">Lingam pally</option>
+                                                                        <option value="chanda nagar">Chanda nagar</option>
+         <option value="miyapur">Miyapur</option>
+               <option value="kphb">KPHB</option>
+                     <option value="kukatpally">Kukatpally</option>
+                           <option value="moosapet">Moosapet</option>
+                                 <option value="bharat nagar">Bharat nagar</option>
+
+    </select>
+    <label for="hospital-search-disease"><strong>Disease:</strong></label>
+    <select id="hospital-search-disease">
+      <option value="">Select Disease</option>
+      <option value="brain">Brain</option>
+      <option value="cardiology">Cardiology</option>
+            <option value="influenza">Influenza</option>
+<option value="covid-19">COVID-19</option>
+<option value="hiv-aids">HIV/AIDS</option>
+<option value="hepatitis">Hepatitis (A, B, C)</option>
+<option value="dengue">Dengue</option>
+<option value="zika">Zika Virus</option>
+<option value="ebola">Ebola</option>
+<option value="measles">Measles</option>
+<option value="rabies">Rabies</option>
+<option value="tuberculosis">Tuberculosis</option>
+<option value="cholera">Cholera</option>
+<option value="typhoid">Typhoid Fever</option>
+<option value="syphilis">Syphilis</option>
+<option value="gonorrhea">Gonorrhea</option>
+<option value="meningitis">Bacterial Meningitis</option>
+<option value="pneumonia">Pneumonia</option>
+<option value="malaria">Malaria</option>
+<option value="schistosomiasis">Schistosomiasis</option>
+<option value="leishmaniasis">Leishmaniasis</option>
+<option value="amoebiasis">Amoebiasis</option>
+<option value="giardiasis">Giardiasis</option>
+<option value="candidiasis">Candidiasis</option>
+<option value="aspergillosis">Aspergillosis</option>
+<option value="histoplasmosis">Histoplasmosis</option>
+<option value="coronary-artery-disease">Coronary Artery Disease</option>
+<option value="hypertension">Hypertension</option>
+<option value="heart-failure">Heart Failure</option>
+<option value="stroke">Stroke</option>
+<option value="lung-cancer">Lung Cancer</option>
+<option value="breast-cancer">Breast Cancer</option>
+<option value="prostate-cancer">Prostate Cancer</option>
+<option value="colorectal-cancer">Colorectal Cancer</option>
+<option value="skin-cancer">Skin Cancer</option>
+<option value="asthma">Asthma</option>
+<option value="copd">Chronic Obstructive Pulmonary Disease (COPD)</option>
+<option value="diabetes">Diabetes (Type 1 and 2)</option>
+<option value="thyroid-disorders">Thyroid Disorders</option>
+<option value="obesity">Obesity</option>
+<option value="metabolic-syndrome">Metabolic Syndrome</option>
+<option value="alzheimer">Alzheimer’s Disease</option>
+<option value="parkinson">Parkinson’s Disease</option>
+<option value="epilepsy">Epilepsy</option>
+<option value="multiple-sclerosis">Multiple Sclerosis</option>
+<option value="depression">Depression</option>
+<option value="anxiety">Anxiety Disorders</option>
+<option value="schizophrenia">Schizophrenia</option>
+<option value="bipolar-disorder">Bipolar Disorder</option>
+<option value="down-syndrome">Down Syndrome</option>
+<option value="cystic-fibrosis">Cystic Fibrosis</option>
+<option value="sickle-cell-anemia">Sickle Cell Anemia</option>
+<option value="thalassemia">Thalassemia</option>
+<option value="muscular-dystrophy">Muscular Dystrophy</option>
+<option value="rheumatoid-arthritis">Rheumatoid Arthritis</option>
+<option value="lupus">Systemic Lupus Erythematosus (SLE)</option>
+<option value="psoriasis">Psoriasis</option>
+<option value="type-1-diabetes">Type 1 Diabetes</option>
+<option value="crohns-disease">Crohn's Disease</option>
+<option value="gerd">GERD (Acid Reflux)</option>
+<option value="peptic-ulcer">Peptic Ulcer</option>
+<option value="ibs">Irritable Bowel Syndrome (IBS)</option>
+<option value="cirrhosis">Cirrhosis</option>
+<option value="osteoarthritis">Osteoarthritis</option>
+<option value="osteoporosis">Osteoporosis</option>
+<option value="gout">Gout</option>
+                              
+    </select>
+    <button onclick="filterList()">Submit</button>
+    <button onclick="resetFilters()">Reset</button>
+  </div>
+  <div id="hospital-cards"></div>
+</section>
+
+<section id="doctors" class="container">
+  <h2>Doctors</h2>
+  <div class="search-container">
+    <label for="doctor-search"><strong>Search by Hospital:</strong></label>
+    <input type="text" id="doctor-search" placeholder="Type hospital name..." oninput="filterDoctors()"/>
+  </div>
+  <div id="doctors-list"></div>
+</section>
+
+<section id="contact" class="container">
+  <h2>Contact Us</h2>
+  <p><strong>Email:</strong> <a href="hospitalmanagement@gmail.com">hospitalmanagement@gmail.com</a></p>
+  <p><strong>Phone:</strong> <a href="tel:+918374423843">+91 8374423842</a></p>
+</section>
+
+<!-- Admin Login -->
+<div class="login-container" id="admin-login">
+  <h2>Admin Login</h2>
+  <input type="text" id="username" placeholder="Username" required />
+  <input type="password" id="password" placeholder="Password" required />
+  <button onclick="adminLogin()">Login</button>
+  <p id="login-error"></p>
+</div>
+
+<!-- Admin Panel -->
+<div class="admin-panel" id="admin-panel">
+  <h2>Manage Hospitals</h2>
+  <form id="hospital-form">
+    <input type="text" id="hospital-name" placeholder="Hospital Name" required />
+    <input type="text" id="hospital-doctor" placeholder="Doctor(s)" required />
+    <input type="text" id="hospital-location" placeholder="Location" required />
+    <input type="text" id="hospital-contact" placeholder="Contact Number" required />
+    <input type="text" id="hospital-disease" placeholder="Diseases Treated" required />
+    <input type="text" id="hospital-fees" placeholder="Fees Structure" required />
+    <input type="text" id="hospital-health-fees" placeholder="Health Checkup Fees" required />
+    <input type="text" id="hospital-lat" placeholder="Latitude (Google Maps)" required />
+    <input type="text" id="hospital-lng" placeholder="Longitude (Google Maps)" required />
+    <button type="submit">Register Hospital</button>
+  </form>
+  <div id="hospital-list"></div>
+  <h2>Manage Doctors</h2>
+  <form id="doctor-form">
+    <input type="text" id="doctor-name" placeholder="Doctor Name" required />
+    <input type="text" id="doctor-specialization" placeholder="Specialization" required />
+    <input type="text" id="doctor-degrees" placeholder="Degrees" required />
+    <input type="text" id="doctor-hospital" placeholder="Hospital" required />
+    <button type="submit">Register Doctor</button>
+  </form>
+  <div id="doctor-list"></div>
+  <button class="logout" onclick="adminLogout()">Logout</button>
+</div>
+
+<footer>
+  © 2025 MAPSIVE For Your Health
+</footer>
+
+<script>
+  let editingHospitalIndex = null;
+
+  function showSection(id) {
+    document.querySelectorAll("section, .login-container, .admin-panel").forEach(sec => sec.classList.remove("active"));
+    document.querySelectorAll("nav a").forEach(a => a.classList.remove("active"));
+    if(id === "admin-login") {
+      document.getElementById("admin-login").classList.add("active");
+    } else if(id === "admin-panel") {
+      document.getElementById("admin-panel").classList.add("active");
+    } else {
+      document.getElementById(id).classList.add("active");
+      document.querySelector(nav a[href="#${id}"])?.classList.add("active");
+    }
+  }
+
+  function filterList() {
+    const location = document.getElementById("hospital-search-location").value.toLowerCase();
+    const disease = document.getElementById("hospital-search-disease").value.toLowerCase();
+    const cards = document.querySelectorAll("#hospital-cards .card, #hospital-list .card");
+    cards.forEach(card => {
+      const cardLoc = (card.getAttribute('data-location') || '').toLowerCase();
+      const cardDis = (card.getAttribute('data-disease') || '').toLowerCase();
+      const matchLocation = !location || cardLoc.includes(location);
+      const matchDisease = !disease || cardDis.includes(disease);
+      card.style.display = matchLocation && matchDisease ? "" : "none";
+    });
+  }
+  function resetFilters() {
+    document.getElementById("hospital-search-location").value = "";
+    document.getElementById("hospital-search-disease").value = "";
+    filterList();
+  }
+
+  function filterDoctors() {
+    const searchInput = document.getElementById("doctor-search").value.toLowerCase();
+    const doctorCards = document.querySelectorAll("#doctors-list .card");
+    doctorCards.forEach(card => {
+      const hospital = card.innerText.toLowerCase();
+      card.style.display = hospital.includes(searchInput) ? "" : "none";
+    });
+  }
+
+  function openMap(lat, lng) {
+    const url = https://www.google.com/maps/dir/?api=1&destination=${lat},${lng};
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+
+  function toggleTheme() {
+    document.body.classList.toggle("dark");
+    localStorage.setItem("theme", document.body.classList.contains("dark") ? "dark" : "light");
+    document.querySelector('.theme-toggle i').className =
+      document.body.classList.contains("dark") ? "fas fa-sun" : "fas fa-moon";
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    if (localStorage.getItem("theme") === "dark") {
+      document.body.classList.add("dark");
+      document.querySelector('.theme-toggle i').className = "fas fa-sun";
+    }
+    renderHospitalList();
+    renderUserHospitalCards();
+    renderDoctorList();
+    renderUserDoctorCards();
+  });
+
+  function adminLogin() {
+    const u = document.getElementById('username').value.trim();
+    const p = document.getElementById('password').value.trim();
+    if (u === 'admin' && p === 'admin123') {
+      document.getElementById('login-error').innerText = '';
+      document.getElementById('username').value = '';
+      document.getElementById('password').value = '';
+      showSection('admin-panel');
+      renderHospitalList();
+      renderDoctorList();
+    } else {
+      document.getElementById('login-error').innerText = 'Invalid credentials!';
+    }
+  }
+  function adminLogout() {
+    showSection('home');
+  }
+
+  function getHospitals() {
+    const base = [
+      {
+        name: "Padmavathi Multi-Speciality Hospital",
+        doctor: "Dr. Akhil Kakarla",
+        location: "NH161, Marepally, Ahmed Nagar, Sangareddy, Telangana 502001",
+        contact: "+91 96402 69997",
+        disease: "Brain",
+        fees: "₹500 - ₹1500",
+        healthFees: "₹999",
+        lat: "17.6246",
+        lng: "78.0897"
+      },
+      {
+        name: "Wellness Hospital",
+        doctor: "Dr. Sai Subhakar",
+        location: "Beside Mumbai Highway, Sangareddy, Pothreddipalle, Telangana 500285",
+        contact: "+91 95595 51500",
+        disease: "Cardiology",
+        fees: "₹600 - ₹1800",
+        healthFees: "₹1200",
+        lat: "17.6151",
+        lng: "78.0863"
+      }
+    ];
+    let data = [];
+    try {
+      data = JSON.parse(localStorage.getItem('hospitals') || '[]');
+    } catch(e) { data = []; }
+    return base.concat(data);
+  }
+
+  function saveHospitals(data) {
+    localStorage.setItem('hospitals', JSON.stringify(data));
+    renderHospitalList();
+    renderUserHospitalCards();
+  }
+
+  function saveHospital(hospital) {
+    const data = getHospitals().slice(2); // Only user-added
+    data.push(hospital);
+    saveHospitals(data);
+  }
+
+  function deleteHospital(index) {
+    const data = getHospitals().slice(2); // Only user-added
+    data.splice(index, 1);
+    saveHospitals(data);
+    editingHospitalIndex = null;
+    document.querySelector('#hospital-form button[type="submit"]').innerText = "Register Hospital";
+    document.getElementById('hospital-form').reset();
+  }
+
+  function editHospital(index) {
+    const hospitals = getHospitals().slice(2); // Only user-added
+    const h = hospitals[index];
+    document.getElementById('hospital-name').value = h.name;
+    document.getElementById('hospital-doctor').value = h.doctor;
+    document.getElementById('hospital-location').value = h.location;
+    document.getElementById('hospital-contact').value = h.contact;
+    document.getElementById('hospital-disease').value = h.disease;
+    document.getElementById('hospital-fees').value = h.fees;
+    document.getElementById('hospital-health-fees').value = h.healthFees;
+    document.getElementById('hospital-lat').value = h.lat;
+    document.getElementById('hospital-lng').value = h.lng;
+    editingHospitalIndex = index;
+    document.querySelector('#hospital-form button[type="submit"]').innerText = "Update Data";
+  }
+  window.editHospital = editHospital;
+
+  function renderHospitalList() {
+    const hospitals = getHospitals().slice(2); // Only user-added
+    const list = document.getElementById('hospital-list');
+    list.innerHTML = '';
+    hospitals.forEach((h, idx) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.setAttribute('data-location', h.location.toLowerCase());
+      card.setAttribute('data-disease', h.disease.toLowerCase());
+      card.innerHTML = `
+        <h3>${h.name}</h3>
+        <p><strong>Doctor(s):</strong> ${h.doctor}</p>
+        <p><strong>Diseases Treated:</strong> ${h.disease}</p>
+        <p><strong>Fees Structure:</strong> ${h.fees || 'N/A'}</p>
+        <p><strong>Health Checkup Fees:</strong> ${h.healthFees || 'N/A'}</p>
+        <p><strong>Location:</strong> ${h.location}</p>
+        <p><strong>Contact:</strong> ${h.contact}</p>
+        <button onclick="openMap(${h.lat}, ${h.lng})">Get Directions</button>
+        <button onclick="editHospital(${idx})" style="background:#ffc107;margin-left:10px;">Edit</button>
+        <button onclick="deleteHospital(${idx})" style="background:#d9534f;margin-left:10px;">Delete</button>
+      `;
+      list.appendChild(card);
+    });
+  }
+
+  function renderUserHospitalCards() {
+    const hospitals = getHospitals();
+    const cardsDiv = document.getElementById('hospital-cards');
+    cardsDiv.innerHTML = '';
+    hospitals.forEach((h, idx) => {
+      const card = document.createElement('div');
+      card.className = 'card user-added';
+      card.setAttribute('data-location', h.location.toLowerCase());
+      card.setAttribute('data-disease', h.disease.toLowerCase());
+      card.innerHTML = `
+        <h3>${h.name}</h3>
+        <p><strong>Doctor(s):</strong> ${h.doctor}</p>
+        <p><strong>Diseases Treated:</strong> ${h.disease}</p>
+        <p><strong>Fees Structure:</strong> ${h.fees || 'N/A'}</p>
+        <p><strong>Health Checkup Fees:</strong> ${h.healthFees || 'N/A'}</p>
+        <p><strong>Location:</strong> ${h.location}</p>
+        <p><strong>Contact:</strong> ${h.contact}</p>
+        <button onclick="openMap(${h.lat}, ${h.lng})">Get Directions</button>
+      `;
+      cardsDiv.appendChild(card);
+    });
+  }
+
+  document.getElementById('hospital-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const hospital = {
+      name: document.getElementById('hospital-name').value.trim(),
+      doctor: document.getElementById('hospital-doctor').value.trim(),
+      location: document.getElementById('hospital-location').value.trim(),
+      contact: document.getElementById('hospital-contact').value.trim(),
+      disease: document.getElementById('hospital-disease').value.trim(),
+      fees: document.getElementById('hospital-fees').value.trim(),
+      healthFees: document.getElementById('hospital-health-fees').value.trim(),
+      lat: document.getElementById('hospital-lat').value.trim(),
+      lng: document.getElementById('hospital-lng').value.trim()
+    };
+    if (!hospital.name || !hospital.doctor || !hospital.location || !hospital.contact || !hospital.disease || !hospital.fees || !hospital.healthFees || !hospital.lat || !hospital.lng) {
+      alert('All fields are required!');
+      return;
+    }
+    let data = getHospitals().slice(2); // Only user-added
+    if (editingHospitalIndex !== null) {
+      data[editingHospitalIndex] = hospital;
+      editingHospitalIndex = null;
+      document.querySelector('#hospital-form button[type="submit"]').innerText = "Register Hospital";
+    } else {
+      data.push(hospital);
+    }
+    saveHospitals(data);
+    this.reset();
+  });
+
+  // --- Doctors Logic ---
+  function getDoctors() {
+    const base = [
+      {
+        name: "Dr. Akhil Kakarla",
+        specialization: "Neurologist",
+        degrees: "MBBS, MD, DM",
+        hospital: "Padmavathi Multi-Speciality Hospital"
+      },
+      {
+        name: "Dr. Sai Subhakar",
+        specialization: "Cardiologist",
+        degrees: "MBBS, MD, DM, FRCP",
+        hospital: "Wellness Hospital"
+      }
+    ];
+    let data = [];
+    try { data = JSON.parse(localStorage.getItem('doctors') || '[]'); } catch(e) { data = []; }
+    return base.concat(data);
+  }
+  function saveDoctor(doctor) {
+    const data = getDoctors().slice(2); // Only user-added
+    data.push(doctor);
+    localStorage.setItem('doctors', JSON.stringify(data));
+    renderDoctorList();
+    renderUserDoctorCards();
+  }
+  function deleteDoctor(index) {
+    const data = getDoctors().slice(2); // Only user-added
+    data.splice(index, 1);
+    localStorage.setItem('doctors', JSON.stringify(data));
+    renderDoctorList();
+    renderUserDoctorCards();
+  }
+  function renderDoctorList() {
+    const doctors = getDoctors().slice(2); // Only user-added
+    const list = document.getElementById('doctor-list');
+    list.innerHTML = '';
+    doctors.forEach((d, idx) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <h3>${d.name}</h3>
+        <p><strong>Specialization:</strong> ${d.specialization}</p>
+        <p><strong>Degrees:</strong> ${d.degrees}</p>
+        <p><strong>Hospital:</strong> ${d.hospital}</p>
+        <button onclick="deleteDoctor(${idx})" style="background:#d9534f;margin-top:10px;">Delete</button>
+      `;
+      list.appendChild(card);
+    });
+  }
+  function renderUserDoctorCards() {
+    const doctors = getDoctors();
+    const cardsDiv = document.getElementById('doctors-list');
+    if (!cardsDiv) return;
+    cardsDiv.innerHTML = '';
+    doctors.forEach((d) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <h3>${d.name}</h3>
+        <p><strong>Specialization:</strong> ${d.specialization}</p>
+        <p><strong>Degrees:</strong> ${d.degrees}</p>
+        <p><strong>Hospital:</strong> ${d.hospital}</p>
+      `;
+      cardsDiv.appendChild(card);
+    });
+  }
+  document.getElementById('doctor-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const doctor = {
+      name: document.getElementById('doctor-name').value.trim(),
+      specialization: document.getElementById('doctor-specialization').value.trim(),
+      degrees: document.getElementById('doctor-degrees').value.trim(),
+      hospital: document.getElementById('doctor-hospital').value.trim()
+    };
+    if (!doctor.name || !doctor.specialization || !doctor.degrees || !doctor.hospital) {
+      alert('All fields are required!');
+      return;
+    }
+    saveDoctor(doctor);
+    this.reset();
+  });
+  window.deleteHospital = deleteHospital;
+  window.openMap = function(lat, lng) {
+    const url = https://www.google.com/maps/dir/?api=1&destination=${lat},${lng};
+    window.open(url, "_blank", "noopener,noreferrer");
+  };
+  window.deleteDoctor = deleteDoctor;
+</script>
+</body>
+</html>

@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MAPSIVE For Your Health</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #111111;
+      --card-bg: #f0f8ff;
+      --accent: #007bff;
+      --nav-bg: #4a69bd;
+      --header-footer-bg: linear-gradient(to right, #1e3c72, #2a5298);
+    }
+
+    body.dark {
+      --bg: #121212;
+      --text: #f0f0f0;
+      --card-bg: #1e1e1e;
+      --accent: #1e90ff;
+      --nav-bg: #1f2c4b;
+      --header-footer-bg: linear-gradient(to right, #0f2027, #203a43, #2c5364);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      transition: background 0.3s ease, color 0.3s ease;
+      text-align: center;
+    }
+
+    header {
+      background: var(--header-footer-bg);
+      color: white;
+      padding: 20px;
+      font-size: 28px;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      animation: fadeInDown 1s ease;
+    }
+
+    .theme-toggle {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    nav {
+      background-color: var(--nav-bg);
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      padding: 10px 0;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      padding: 10px 20px;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.3s ease, transform 0.3s ease;
+    }
+
+    nav a:hover,
+    nav a.active {
+      background-color: #1b4f72;
+      border-radius: 6px;
+      transform: scale(1.05);
+    }
+
+    section {
+      padding: 100px 20px;
+      font-size: 24px;
+      font-weight: bold;
+      display: none;
+      animation: fadeIn 0.8s ease;
+    }
+
+    section.active {
+      display: block;
+    }
+
+    .search-container {
+      background-color: var(--card-bg);
+      padding: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      margin: 20px auto;
+      width: 90%;
+      max-width: 600px;
+      border-radius: 10px;
+      animation: fadeInUp 1s ease;
+    }
+
+    select,
+    input,
+    button {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 16px;
+      background: #fff;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 20px auto;
+      text-align: left;
+      padding: 20px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      margin: 15px 0;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      animation: fadeInUp 1s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+    }
+
+    button {
+      background-color: var(--accent);
+      color: white;
+      border: none;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #0056b3;
+    }
+
+    footer {
+      background: var(--header-footer-bg);
+      color: white;
+      padding: 20px;
+      margin-top: 30px;
+      font-size: 16px;
+      animation: fadeInUp 1.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0;}
+      to {opacity: 1;}
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <span>MAPSIVE For Your Health</span>
+  <button class="theme-toggle" onclick="toggleTheme()"><i class="fas fa-moon"></i></button>
+</header>
+
+<nav>
+  <a href="#home" class="active" onclick="showSection('home')"><i class="fas fa-home"></i> Home</a>
+  <a href="#hospitals" onclick="showSection('hospitals')"><i class="fas fa-hospital"></i> Hospitals</a>
+  <a href="#doctors" onclick="showSection('doctors')"><i class="fas fa-user-md"></i> Doctors</a>
+  <a href="#contact" onclick="showSection('contact')"><i class="fas fa-envelope"></i> Contact</a>
+  <a href="/login"><i class="fas fa-user-shield"></i> Admin</a>
+</nav>
+
+<section id="home" class="active">
+  <h1>Welcome to MAPSIVE</h1>
+</section>
+
+<section id="hospitals" class="container">
+  <h2>Hospitals</h2>
+  <div class="search-container">
+    <select id="hospital-search-location">
+      <option value="">Select Location</option>
+      <option value="sangareddy">Sangareddy</option>
+      <option value="marepally">Marepally</option>
+      <option value="pothreddipalle">Pothreddipalle</option>
+    </select>
+
+    <select id="hospital-search-disease">
+      <option value="">Select Disease</option>
+      <option value="brain">Brain</option>
+      <option value="cardiology">Cardiology</option>
+    </select>
+
+    <button onclick="filterList()">Submit</button>
+    <button onclick="resetFilters()">Reset</button>
+  </div>
+
+  <div class="card">
+    <h3>Padmavathi Multi-Speciality Hospital</h3>
+    <p><strong>Diseases Treated:</strong> Brain</p>
+    <p><strong>Location:</strong> NH161, Marepally, Ahmed Nagar, Sangareddy, Telangana 502001</p>
+    <p><strong>Contact:</strong> +096402 69997</p>
+    <button onclick="openMap(17.6246, 78.0897)">Get Directions</button>
+  </div>
+
+  <div class="card">
+    <h3>Wellness Hospital</h3>
+    <p><strong>Diseases Treated:</strong> Cardiology</p>
+    <p><strong>Location:</strong> Beside Mumbai Highway, Sangareddy, Pothreddipalle, Telangana 500285</p>
+    <p><strong>Contact:</strong> +095595 51500</p>
+    <button onclick="openMap(17.6151, 78.0863)">Get Directions</button>
+  </div>
+</section>
+
+<section id="doctors" class="container">
+  <h2>Doctors</h2>
+  <div class="search-container">
+    <input type="text" id="doctor-search" placeholder="Search by hospital..." oninput="filterDoctors()"/>
+  </div>
+
+  <div class="card">
+    <h3>Dr. Akhil Kakarla</h3>
+    <p><strong>Specialization:</strong> Neurologist</p>
+    <p><strong>Hospital:</strong> Padmavathi Multi-Speciality Hospital</p>
+  </div>
+
+  <div class="card">
+    <h3>Dr. Sai Subhakar</h3>
+    <p><strong>Specialization:</strong> Cardiologist, MBBS, MD, DM, FRCP</p>
+    <p><strong>Hospital:</strong> Wellness Hospital</p>
+  </div>
+</section>
+
+<section id="contact" class="container">
+  <h2>Contact Us</h2>
+  <p>Email: hospitalmanagement@gmail.com</p>
+  <p>Phone: +91 83</p>
+</section>
+
+<footer>© 2025 MAPSIVE For Your Health</footer>
+
+<script>
+  function showSection(id) {
+    document.querySelectorAll("section").forEach(sec => sec.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    document.querySelectorAll("nav a").forEach(a => a.classList.remove("active"));
+    document.querySelector(`nav a[href="#${id}"]`)?.classList.add("active");
+  }
+
+  function filterList() {
+    const location = document.getElementById("hospital-search-location").value.toLowerCase();
+    const disease = document.getElementById("hospital-search-disease").value.toLowerCase();
+    const cards = document.querySelectorAll("#hospitals .card");
+
+    cards.forEach(card => {
+      const text = card.innerText.toLowerCase();
+      const matchLocation = location === "" || text.includes(location);
+      const matchDisease = disease === "" || text.includes(disease);
+      card.style.display = matchLocation && matchDisease ? "" : "none";
+    });
+  }
+
+  function resetFilters() {
+    document.getElementById("hospital-search-location").value = "";
+    document.getElementById("hospital-search-disease").value = "";
+    filterList();
+  }
+
+  function filterDoctors() {
+    const searchInput = document.getElementById("doctor-search").value.toLowerCase();
+    const doctorCards = document.querySelectorAll("#doctors .card");
+
+    doctorCards.forEach(card => {
+      const hospital = card.innerText.toLowerCase();
+      card.style.display = hospital.includes(searchInput) ? "" : "none";
+    });
+  }
+
+  function openMap(lat, lng) {
+    const url = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+
+  function toggleTheme() {
+    document.body.classList.toggle("dark");
+    localStorage.setItem("theme", document.body.classList.contains("dark") ? "dark" : "light");
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    if (localStorage.getItem("theme") === "dark") {
+      document.body.classList.add("dark");
+    }
+  });
+</script>
+
+</body>
+</html>

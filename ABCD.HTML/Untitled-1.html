@@ -8,7 +8,7 @@
   <style>
     :root {
       --bg: #ffffff;
-      --text: #111111;
+      --text: #622b2b;
       --card-bg: #f0f8ff;
       --accent: #007bff;
       --nav-bg: #4a69bd;
@@ -255,7 +255,7 @@
       document.getElementById("admin-panel").classList.add("active");
     } else {
       document.getElementById(id).classList.add("active");
-      document.querySelector(nav a[href="#${id}"])?.classList.add("active");
+      document.querySelector('nav a[href="#${id}"]')?.classList.add("active");
     }
   }
 
@@ -287,7 +287,7 @@
   }
 
   function openMap(lat, lng) {
-    const url = https://www.google.com/maps/dir/?api=1&destination=${lat},${lng};
+    const url = 'https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}';
     window.open(url, "_blank", "noopener,noreferrer");
   }
 
@@ -559,7 +559,7 @@
   });
   window.deleteHospital = deleteHospital;
   window.openMap = function(lat, lng) {
-    const url = https://www.google.com/maps/dir/?api=1&destination=${lat},${lng};
+    const url = 'https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}';
     window.open(url, "_blank", "noopener,noreferrer");
   };
   window.deleteDoctor = deleteDoctor;
